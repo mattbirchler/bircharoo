@@ -971,8 +971,26 @@ body {
     opacity: 0;
   }
   .multi-select-pill-remove-button {
-    transition: opacity var(--anim-duration-fast) var(--anim-motion-smooth);
+    transition: opacity var(--anim-duration-fast) var(--anim-motion-smooth),
+                color var(--anim-duration-fast) var(--anim-motion-smooth),
+                background-color var(--anim-duration-fast) var(--anim-motion-smooth);
   }
+  /* A hovered tag fills with the accent. Obsidian keeps the remove mark in the
+     tag color until the mark itself is hovered, which is accent on accent.
+     The mark takes the hovered text color as soon as the pill fills. */
+  .metadata-property-value[data-property-type="tags"] .multi-select-pill:hover {
+    --pill-color-remove: var(--tag-color-hover);
+  }
+  /* The tag pill sets its text color and nothing else on the mark, so hovering
+     the mark needs a cue of its own */
+  .metadata-property-value[data-property-type="tags"] .multi-select-pill-remove-button:hover {
+    background-color: color-mix(in srgb, currentcolor 22%, transparent);
+  }
+}
+/* Tag pills are a filled shape, so a hidden mark leaves a lopsided gap at the
+   end. The mark stays in view, quieter, until the pill is hovered. */
+.metadata-property-value[data-property-type="tags"] .multi-select-pill:not(:hover):not(:focus-within) .multi-select-pill-remove-button {
+  opacity: 0.55;
 }
 /* Checkbox and date values line up with text values */
 .metadata-input-checkbox {
@@ -1939,8 +1957,12 @@ input.prompt-input:focus-visible {
   background-color: var(--background-modifier-active-hover);
 }
 
-/* Buttons: flat fill, one solid 1px border, no shadow. Press nudges them down. */
-button:not(.clickable-icon):not(.mod-cta):not(.mod-warning) {
+/* Buttons: flat fill, one solid 1px border, no shadow. Press nudges them down.
+   :where() holds these rules at the weight of Obsidian's own button rules,
+   so a plugin that styles or resets a button of its own (a remove mark inside
+   a tag chip, say) still wins. At full weight the fill landed on those
+   buttons and hid their text. */
+button:not(.clickable-icon):where(:not(.mod-cta, .mod-warning)) {
   background-color: var(--bircharoo-button-bg);
   box-shadow: var(--bircharoo-button-shadow);
   font-weight: 500;
@@ -1948,7 +1970,8 @@ button:not(.clickable-icon):not(.mod-cta):not(.mod-warning) {
               transform var(--anim-duration-fast) var(--anim-motion-smooth),
               background-color var(--anim-duration-fast) var(--anim-motion-smooth);
 }
-button:not(.clickable-icon):not(.mod-cta):not(.mod-warning):hover {
+button:where(:not(.clickable-icon, .mod-cta, .mod-warning)):hover,
+button:not(.clickable-icon):where(:not(.mod-cta, .mod-warning)).mobile-tap {
   background-color: var(--bircharoo-button-bg-hover);
   box-shadow: var(--bircharoo-button-shadow-hover);
 }
